@@ -26,4 +26,4 @@ jobs:
       with:
         builtin: clear,rare
         check_filenames: true
-        skip: './deps', './fuzzing/corpus'
+        skip: ./deps,./fuzzing/corpus
