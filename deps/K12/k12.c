@@ -5,6 +5,15 @@
 #include "k12.h"
 #include <string.h>   // memset, explicit_bzero
 
+/* Alignment-safe 64-bit load: casting a uint8_t* to unsigned long long* is
+ * undefined behaviour unless the pointer is 8-byte aligned, and on Cortex-M
+ * the compiler lowers it to LDRD, which faults on unaligned addresses. */
+static unsigned long long load64(const uint8_t *p) {
+    unsigned long long v;
+    memcpy(&v, p, sizeof(v));
+    return v;
+}
+
 static void keccak_p1600_permute_12rounds(uint8_t *state) {
     declareABCDE
     unsigned long long *stateAsLanes = (unsigned long long *) state;
@@ -22,27 +31,27 @@ static void kangaroo_twelve_f_absorb(KangarooTwelve_F *instance, const uint8_t *
             copyFromState(stateAsLanes)
             unsigned long long modifiedDataByteLen = dataByteLen - i;
             while (modifiedDataByteLen >= K12_rateInBytes) {
-                Aba ^= ((unsigned long long *) data)[0];
-                Abe ^= ((unsigned long long *) data)[1];
-                Abi ^= ((unsigned long long *) data)[2];
-                Abo ^= ((unsigned long long *) data)[3];
-                Abu ^= ((unsigned long long *) data)[4];
-                Aga ^= ((unsigned long long *) data)[5];
-                Age ^= ((unsigned long long *) data)[6];
-                Agi ^= ((unsigned long long *) data)[7];
-                Ago ^= ((unsigned long long *) data)[8];
-                Agu ^= ((unsigned long long *) data)[9];
-                Aka ^= ((unsigned long long *) data)[10];
-                Ake ^= ((unsigned long long *) data)[11];
-                Aki ^= ((unsigned long long *) data)[12];
-                Ako ^= ((unsigned long long *) data)[13];
-                Aku ^= ((unsigned long long *) data)[14];
-                Ama ^= ((unsigned long long *) data)[15];
-                Ame ^= ((unsigned long long *) data)[16];
-                Ami ^= ((unsigned long long *) data)[17];
-                Amo ^= ((unsigned long long *) data)[18];
-                Amu ^= ((unsigned long long *) data)[19];
-                Asa ^= ((unsigned long long *) data)[20];
+                Aba ^= load64(data + 0 * 8);
+                Abe ^= load64(data + 1 * 8);
+                Abi ^= load64(data + 2 * 8);
+                Abo ^= load64(data + 3 * 8);
+                Abu ^= load64(data + 4 * 8);
+                Aga ^= load64(data + 5 * 8);
+                Age ^= load64(data + 6 * 8);
+                Agi ^= load64(data + 7 * 8);
+                Ago ^= load64(data + 8 * 8);
+                Agu ^= load64(data + 9 * 8);
+                Aka ^= load64(data + 10 * 8);
+                Ake ^= load64(data + 11 * 8);
+                Aki ^= load64(data + 12 * 8);
+                Ako ^= load64(data + 13 * 8);
+                Aku ^= load64(data + 14 * 8);
+                Ama ^= load64(data + 15 * 8);
+                Ame ^= load64(data + 16 * 8);
+                Ami ^= load64(data + 17 * 8);
+                Amo ^= load64(data + 18 * 8);
+                Amu ^= load64(data + 19 * 8);
+                Asa ^= load64(data + 20 * 8);
                 rounds12
                 data += K12_rateInBytes;
                 modifiedDataByteLen -= K12_rateInBytes;
@@ -61,27 +70,27 @@ static void kangaroo_twelve_f_absorb(KangarooTwelve_F *instance, const uint8_t *
             if (!instance->byteIOIndex) {
                 unsigned int j = 0;
                 for (; (j + 8) <= (unsigned int) (partialBlock >> 3); j += 8) {
-                    ((unsigned long long *) instance->state)[j + 0] ^= ((unsigned long long *) data)[j + 0];
-                    ((unsigned long long *) instance->state)[j + 1] ^= ((unsigned long long *) data)[j + 1];
-                    ((unsigned long long *) instance->state)[j + 2] ^= ((unsigned long long *) data)[j + 2];
-                    ((unsigned long long *) instance->state)[j + 3] ^= ((unsigned long long *) data)[j + 3];
-                    ((unsigned long long *) instance->state)[j + 4] ^= ((unsigned long long *) data)[j + 4];
-                    ((unsigned long long *) instance->state)[j + 5] ^= ((unsigned long long *) data)[j + 5];
-                    ((unsigned long long *) instance->state)[j + 6] ^= ((unsigned long long *) data)[j + 6];
-                    ((unsigned long long *) instance->state)[j + 7] ^= ((unsigned long long *) data)[j + 7];
+                    ((unsigned long long *) instance->state)[j + 0] ^= load64(data + (j + 0) * 8);
+                    ((unsigned long long *) instance->state)[j + 1] ^= load64(data + (j + 1) * 8);
+                    ((unsigned long long *) instance->state)[j + 2] ^= load64(data + (j + 2) * 8);
+                    ((unsigned long long *) instance->state)[j + 3] ^= load64(data + (j + 3) * 8);
+                    ((unsigned long long *) instance->state)[j + 4] ^= load64(data + (j + 4) * 8);
+                    ((unsigned long long *) instance->state)[j + 5] ^= load64(data + (j + 5) * 8);
+                    ((unsigned long long *) instance->state)[j + 6] ^= load64(data + (j + 6) * 8);
+                    ((unsigned long long *) instance->state)[j + 7] ^= load64(data + (j + 7) * 8);
                 }
                 for (; (j + 4) <= (unsigned int) (partialBlock >> 3); j += 4) {
-                    ((unsigned long long *) instance->state)[j + 0] ^= ((unsigned long long *) data)[j + 0];
-                    ((unsigned long long *) instance->state)[j + 1] ^= ((unsigned long long *) data)[j + 1];
-                    ((unsigned long long *) instance->state)[j + 2] ^= ((unsigned long long *) data)[j + 2];
-                    ((unsigned long long *) instance->state)[j + 3] ^= ((unsigned long long *) data)[j + 3];
+                    ((unsigned long long *) instance->state)[j + 0] ^= load64(data + (j + 0) * 8);
+                    ((unsigned long long *) instance->state)[j + 1] ^= load64(data + (j + 1) * 8);
+                    ((unsigned long long *) instance->state)[j + 2] ^= load64(data + (j + 2) * 8);
+                    ((unsigned long long *) instance->state)[j + 3] ^= load64(data + (j + 3) * 8);
                 }
                 for (; (j + 2) <= (unsigned int) (partialBlock >> 3); j += 2) {
-                    ((unsigned long long *) instance->state)[j + 0] ^= ((unsigned long long *) data)[j + 0];
-                    ((unsigned long long *) instance->state)[j + 1] ^= ((unsigned long long *) data)[j + 1];
+                    ((unsigned long long *) instance->state)[j + 0] ^= load64(data + (j + 0) * 8);
+                    ((unsigned long long *) instance->state)[j + 1] ^= load64(data + (j + 1) * 8);
                 }
                 if (j < (unsigned int) (partialBlock >> 3)) {
-                    ((unsigned long long *) instance->state)[j + 0] ^= ((unsigned long long *) data)[j + 0];
+                    ((unsigned long long *) instance->state)[j + 0] ^= load64(data + (j + 0) * 8);
                 }
                 if (partialBlock & 7) {
                     unsigned long long lane = 0;
