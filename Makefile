@@ -30,7 +30,7 @@ APPNAME = "Qubic"
 # Application version
 APPVERSION_M = 0
 APPVERSION_N = 1
-APPVERSION_P = 6
+APPVERSION_P = 7
 APPVERSION = "$(APPVERSION_M).$(APPVERSION_N).$(APPVERSION_P)"
 
 # Application source files
@@ -70,9 +70,6 @@ VARIANT_VALUES = QUBIC
 # Enabling DEBUG flag will enable PRINTF and disable optimizations
 #DEBUG = 1
 
-# Override optimization option
-CFLAGS += -O1
-
 ########################################
 #     Application custom permissions   #
 ########################################
@@ -103,15 +100,12 @@ APP_SOURCE_PATH += deps/FourQ_ARM
 # Allow usage of function from lib_standard_app/crypto_helpers.c
 APP_SOURCE_FILES += ${BOLOS_SDK}/lib_standard_app/crypto_helpers.c
 
-# Disable compiler optimizations
-# CFLAGS += -Og
-
 ########################################
 #          Features disablers          #
 ########################################
 # These advanced settings allow to disable some feature that are by
 # default enabled in the SDK `Makefile.standard_app`.
-#DISABLE_STANDARD_APP_FILES = 1 
+#DISABLE_STANDARD_APP_FILES = 1
 #DISABLE_DEFAULT_IO_SEPROXY_BUFFER_SIZE = 1 # To allow custom size declaration
 #DISABLE_STANDARD_APP_DEFINES = 1 # Will set all the following disablers
 #DISABLE_STANDARD_SNPRINTF = 1
